@@ -1,0 +1,49 @@
+{
+    "experiment_name": "stage2_flow_matching",
+    "description": "Stage 2: Train Flow Matching on extracted latent vectors",
+    
+    "data": {
+        "latent_path": "config/stage1_sdf/modulations",
+        "split_file": "data/splits/train.json"
+    },
+    
+    "model": {
+        "flow_transformer": {
+            "latent_dim": 768,
+            "hidden_dim": 768,
+            "num_blocks": 6,
+            "num_heads": 12,
+            "dropout": 0.1,
+            "time_embed_dim": 256
+        },
+        "flow_matching": {
+            "sigma_min": 0.001
+        }
+    },
+    
+    "conditioning": {
+        "enabled": false
+    },
+    
+    "training": {
+        "batch_size": 64,
+        "learning_rate": 1e-4,
+        "weight_decay": 1e-6,
+        "epochs": 1000,
+        "lr_scheduler": {
+            "type": "cosine",
+            "warmup_epochs": 50
+        }
+    },
+    
+    "inference": {
+        "num_steps": 20,
+        "solver": "euler"
+    },
+    
+    "logging": {
+        "log_every_n_steps": 50,
+        "val_check_interval": 0.25,
+        "save_top_k": 3
+    }
+}

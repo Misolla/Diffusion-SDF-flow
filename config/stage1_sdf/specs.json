@@ -1,0 +1,50 @@
+{
+    "experiment_name": "stage1_sdf_vae",
+    "description": "Stage 1: Train SDF-VAE to compress shapes into latent vectors",
+    
+    "data": {
+        "data_path": "data/acronym",
+        "split_file": "data/splits/train.json",
+        "num_surface_samples": 16384,
+        "num_grid_samples": 4096,
+        "surface_ratio": 0.7
+    },
+    
+    "model": {
+        "pointnet": {
+            "input_dim": 3,
+            "hidden_dims": [64, 128, 256, 512],
+            "plane_resolution": 64,
+            "plane_features": 256
+        },
+        "vae": {
+            "input_channels": 256,
+            "latent_dim": 256,
+            "hidden_channels": [256, 512, 512, 256],
+            "kl_weight": 1e-5
+        },
+        "sdf_decoder": {
+            "latent_dim": 768,
+            "hidden_dim": 512,
+            "num_layers": 9,
+            "skip_connections": [4]
+        }
+    },
+    
+    "training": {
+        "batch_size": 32,
+        "learning_rate": 1e-4,
+        "weight_decay": 1e-6,
+        "epochs": 2000,
+        "lr_scheduler": {
+            "type": "cosine",
+            "warmup_epochs": 50
+        }
+    },
+    
+    "logging": {
+        "log_every_n_steps": 100,
+        "val_check_interval": 0.25,
+        "save_top_k": 3
+    }
+}

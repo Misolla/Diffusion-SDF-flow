@@ -1,0 +1,41 @@
+name: flow-sdf
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pytorch=2.1.0
+  - pytorch-cuda=12.1
+  - torchvision
+  - torchaudio
+  - numpy
+  - scipy
+  - matplotlib
+  - pandas
+  - tqdm
+  - pyyaml
+  - pillow
+  - scikit-learn
+  - scikit-image
+  - pip
+  - pip:
+    # HuggingFace for DINOv3
+    - transformers>=4.56.0
+    - huggingface_hub
+    # Deep learning utilities
+    - pytorch-lightning>=2.0.0
+    - einops
+    - timm
+    # 3D processing
+    - open3d
+    - trimesh
+    - plyfile
+    # Visualization
+    - tensorboard
+    - plotly
+    # Point cloud operations
+    - torch-scatter
+    # Optional: Flow Matching reference implementation
+    - torchcfm

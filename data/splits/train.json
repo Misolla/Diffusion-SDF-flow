@@ -1,0 +1,6 @@
+{
+    "train": [],
+    "val": [],
+    "test": [],
+    "_comment": "Add your shape file names here (without extension). Example: ['shape_001', 'shape_002']"
+}

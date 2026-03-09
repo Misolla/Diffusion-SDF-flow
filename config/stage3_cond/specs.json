@@ -1,0 +1,100 @@
+{
+    "experiment_name": "stage3_conditional_e2e",
+    "description": "Stage 3: End-to-end training with DINOv3 and Point-MAE conditioning",
+    
+    "data": {
+        "data_path": "data/acronym",
+        "split_file": "data/splits/train.json",
+        "num_surface_samples": 16384,
+        "num_grid_samples": 4096,
+        "partial_pc_size": 512,
+        "crop_ratio": 0.5
+    },
+    
+    "checkpoints": {
+        "stage1_checkpoint": "config/stage1_sdf/checkpoints/last.ckpt",
+        "stage2_checkpoint": "config/stage2_flow/checkpoints/last.ckpt"
+    },
+    
+    "encoder_config": {
+        "image_encoder": {
+            "type": "dinov3",
+            "model_name": "facebook/dinov3-vits16-pretrain-lvd1689m",
+            "freeze": true,
+            "output_dim": 384
+        },
+        "point_encoder": {
+            "type": "point_mae",
+            "checkpoint": "pretrained/point_mae_pretrain.pth",
+            "freeze": true,
+            "output_dim": 384
+        }
+    },
+    
+    "model": {
+        "pointnet": {
+            "input_dim": 3,
+            "hidden_dims": [64, 128, 256, 512],
+            "plane_resolution": 64,
+            "plane_features": 256
+        },
+        "vae": {
+            "input_channels": 256,
+            "latent_dim": 256,
+            "hidden_channels": [256, 512, 512, 256],
+            "kl_weight": 1e-5
+        },
+        "sdf_decoder": {
+            "latent_dim": 768,
+            "hidden_dim": 512,
+            "num_layers": 9,
+            "skip_connections": [4]
+        },
+        "flow_transformer": {
+            "latent_dim": 768,
+            "hidden_dim": 768,
+            "num_blocks": 6,
+            "num_heads": 12,
+            "dropout": 0.1,
+            "time_embed_dim": 256,
+            "condition_dim": 384
+        }
+    },
+    
+    "conditioning": {
+        "enabled": true,
+        "type": "point_cloud",
+        "classifier_free_guidance": {
+            "enabled": true,
+            "dropout_prob": 0.2,
+            "guidance_scale": 2.0
+        }
+    },
+    
+    "training": {
+        "batch_size": 32,
+        "learning_rate": 5e-5,
+        "weight_decay": 1e-6,
+        "epochs": 500,
+        "lr_scheduler": {
+            "type": "cosine",
+            "warmup_epochs": 20
+        },
+        "loss_weights": {
+            "sdf_loss": 1.0,
+            "flow_loss": 1.0,
+            "generated_sdf_loss": 0.5
+        }
+    },
+    
+    "inference": {
+        "num_steps": 20,
+        "solver": "euler"
+    },
+    
+    "logging": {
+        "log_every_n_steps": 50,
+        "val_check_interval": 0.25,
+        "save_top_k": 3
+    }
+}
